@@ -39,7 +39,7 @@ data/worldpop/
 data/osm/
 data/precomputed_layers/
 data/processed/
-*.tif
+*.tif11
 *.tiff
 *.geotiff
 *.h5
@@ -68,3 +68,5 @@ htmlcov/
 .DS_Store
 Thumbs.db
 $RECYCLE.BIN/
+
+cache/

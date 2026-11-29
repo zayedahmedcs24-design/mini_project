@@ -1,0 +1,44 @@
+graph TD
+    subgraph DataIngestion ["1. Data Ingestion & Radiometric Preprocessing"]
+        A[Sentinel-1 SAR VV/VH GeoTIFFs] --> B[Decibel Verification & Range Check]
+        B --> C[NaN Imputation & Physical Clipping]
+        C --> D[Channel-Wise Z-Score Normalization]
+        L[Hand-Labeled Ground Truth Masks] --> M[Ignore Masking: Filter -1 Pixels]
+    end
+
+    subgraph ModelingEngine ["2. Segmentation & Inference Engine"]
+        D --> N[PyTorch DataLoader]
+        M --> N
+        N --> E[Classical Baseline: Otsu Thresholding]
+        N --> F[Deep ConvNet: U-Net ResNet-34]
+        N --> G[Deep ConvNet: DeepLabV3+ ASPP]
+        N --> H[Transformer: SegFormer-B0]
+    end
+
+    subgraph UncertaintyEngine ["3. Uncertainty Quantification & Calibration"]
+        F --> J["3-seed deep ensemble; MC dropout not used (model has no active dropout layers)"]
+        G --> J
+        J --> K[Predictive Mean Probability]
+        J --> O[Predictive Entropy & Mutual Information]
+        O --> P[Calibration: ECE & Reliability Diagrams]
+        O --> Q[Validation: Error-vs-Uncertainty AUROC]
+    end
+
+    subgraph ExposureEngine ["4. Geospatial Exposure Engine"]
+        K --> R[Dynamic UTM Zone Estimation per Chip]
+        R --> S[Fractional WorldPop Aggregation: Exposed Population]
+        R --> T[OpenStreetMap Vector Intersection: Flooded Road km]
+        O --> U[Uncertainty Brackets: Conservative / Expected / Worst-Case]
+    end
+
+    subgraph Deployment ["5. Web Dashboard & Serving"]
+        K --> V[FastAPI Backend Service]
+        U --> V
+        V --> W[Interactive Leaflet Geo-Explorer]
+    end
+
+    style DataIngestion fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    style ModelingEngine fill:#ede7f6,stroke:#512da8,stroke-width:2px
+    style UncertaintyEngine fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style ExposureEngine fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    style Deployment fill:#fce4ec,stroke:#c2185b,stroke-width:2px

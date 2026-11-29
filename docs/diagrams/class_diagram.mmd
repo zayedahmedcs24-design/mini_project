@@ -1,0 +1,35 @@
+classDiagram
+    class DataPipeline {
+        +fetch_and_verify_splits()
+        +download_chips()
+        +normalize_sar()
+        +get_class_balance()
+    }
+    class EvaluationMetrics {
+        +compute_confusion_matrix()
+        +compute_metrics_from_counts()
+        +evaluate_predictions()
+        +MetricTracker
+    }
+    class SegmentationModels {
+        +FloodUNet
+        +FloodDeepLabV3Plus
+        +otsu_segment_chip()
+        +GlobalOtsuBaseline
+    }
+    class UncertaintyEngine {
+        +ensemble_inference()
+        +compute_predictive_entropy()
+        +compute_mutual_information()
+        +compute_ece()
+    }
+    class ExposureEngine {
+        +estimate_utm_crs()
+        +compute_fractional_population()
+        +compute_flooded_road_length()
+    }
+
+    DataPipeline --> SegmentationModels : Feeds normalized tensors
+    SegmentationModels --> EvaluationMetrics : Evaluates ignore-aware metrics
+    SegmentationModels --> UncertaintyEngine : Samples stochastic passes
+    UncertaintyEngine --> ExposureEngine : Provides risk thresholds

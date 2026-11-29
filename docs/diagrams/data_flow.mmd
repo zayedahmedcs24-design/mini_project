@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor User as Disaster Analyst / Guide
+    participant Client as Web Frontend (Leaflet.js)
+    participant API as FastAPI Backend
+    participant Storage as Precomputed Results Cache
+    participant Engine as PyTorch Inference Engine
+    participant GIS as Geospatial Exposure Engine
+
+    User->>Client: Selects Flood Event (e.g. Bolivia Held-Out Event)
+    Client->>API: GET /api/chips?split=bolivia
+    API->>Storage: Read chip bounding boxes & metadata
+    Storage-->>API: Chip metadata JSON
+    API-->>Client: Returns chip list & bounds
+
+    User->>Client: Toggles Uncertainty & Exposure Layers
+    Client->>API: GET /api/chips/{chip_id}/layers
+    API->>Storage: Fetch precomputed RGBA PNG tiles
+    Storage-->>API: Stream tiles (SAR, Mask, Entropy, Error)
+    API-->>Client: Render synchronized dual-panel split map
+
+    Client->>API: GET /api/chips/{chip_id}/exposure
+    API->>GIS: Query population & road length intervals
+    GIS-->>API: Return [Conservative, Expected, Worst-Case]
+    API-->>Client: Render Exposure KPI Cards
+
+    opt Single Chip Live Upload (Could-Have)
+        User->>Client: Uploads local GeoTIFF chip
+        Client->>API: POST /predict (multipart/form-data)
+        API->>Engine: Run normalized forward pass (3-seed deep ensemble - MC dropout not used)
+        Engine->>GIS: Compute fractional exposure on CPU
+        GIS-->>API: Predicted mask + uncertainty + exposure
+        API-->>Client: Display live diagnostic overlay (<5s)
+    end
